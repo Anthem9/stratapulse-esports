@@ -1,0 +1,42 @@
+### StrataPulse — JetBrains HTTP Client for Official GRID Esports APIs
+### Open this file in WebStorm / IntelliJ IDEA / PyCharm Professional (or JetBrains HTTP Client CLI).
+### Create a local gitignored `http-client.private.env.json` with:
+### { "grid": { "apiKey": "YOUR_FREE_HACKATHON_GRID_API_KEY", "seriesId": "2794812" } }
+
+### 1. List Available Game Titles (Central Data GraphQL)
+POST https://api-op.grid.gg/central-data/graphql
+Content-Type: application/json
+x-api-key: {{apiKey}}
+
+{
+  "query": "query Titles { titles { id name nameShortened } }"
+}
+
+### 2. List Recent League of Legends Series (titleId = "3")
+POST https://api-op.grid.gg/central-data/graphql
+Content-Type: application/json
+x-api-key: {{apiKey}}
+
+{
+  "query": "query AllSeries($titleId: ID!, $first: Int!) { allSeries(filter: { titleId: $titleId }, first: $first, orderBy: StartTimeScheduled, orderDirection: DESC) { totalCount edges { node { id startTimeScheduled tournament { id name } teams { baseInfo { id name } } } } } }",
+  "variables": {
+    "titleId": "3",
+    "first": 5
+  }
+}
+
+### 3. Fetch Granular Series State (League of Legends or VALORANT)
+POST https://api-op.grid.gg/live-data-feed/series-state/graphql
+Content-Type: application/json
+x-api-key: {{apiKey}}
+
+{
+  "query": "query SeriesState($seriesId: ID!) { seriesState(id: $seriesId) { id startedAt title { id name nameShortened } format games { id sequenceNumber clock { currentSeconds } map { name } teams { id name won kills netWorth towersDestroyed players { id name kills deaths killAssistsGiven unitKills netWorth character { name } } } segments { sequenceNumber teams { id name side won loadoutValue } } } } }",
+  "variables": {
+    "seriesId": "{{seriesId}}"
+  }
+}
+
+### 4. Download Historical GRID Events JSONL (File Download REST API)
+GET https://api.grid.gg/file-download/events/grid/series/{{seriesId}}
+x-api-key: {{apiKey}}

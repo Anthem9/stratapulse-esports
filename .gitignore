@@ -1,0 +1,15 @@
+# JetBrains IDE workspace files (keep .run/ and .junie/ tracked for reproducible setup)
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Local environment secrets (never commit GRID_API_KEY)
+.env
+.env.local
+http-client.private.env.json
+
+# OS & logs
+.DS_Store
+node_modules/
+*.log

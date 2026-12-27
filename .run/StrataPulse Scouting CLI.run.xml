@@ -1,0 +1,5 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="StrataPulse Scouting CLI" type="NodeJSConfigurationType" path-to-js-file="src/cli.mjs" application-parameters="--series c9-tl-lta-bo5-fearless --format md" working-dir="$PROJECT_DIR$">
+    <method v="2" />
+  </configuration>
+</component>

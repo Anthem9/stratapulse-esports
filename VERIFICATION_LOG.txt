@@ -1,0 +1,53 @@
+=== StrataPulse Automated Verification Log ===
+Timestamp (UTC): 2026-12-27T03:08:46Z
+Node Runtime: v25.0.0
+
+--- 1. Build GitHub Pages Bundle (npm run build) ---
+
+> stratapulse-esports-copilot@1.0.0 build
+> node scripts/build-pages.mjs
+
+Synced 7 engine modules into docs/engine/ (analytics.mjs, coaching_drills.mjs, datasets.mjs, dossier_export.mjs, fearless_draft.mjs, grid_client.mjs, schema.mjs)
+
+--- 2. Full Automated Test Suite (node scripts/run-tests.mjs) ---
+✔ LoL win-probability model is symmetric at even state and monotonic across macro advantages (1.150459ms)
+✔ analyzeLolSeries detects Baron flip collapse, unspent gold leak, vision deficit, and comeback (1.018375ms)
+✔ analyzeValorantSeries accurately scores VCT Ascent economy, first-bloods, and Operator profiler (0.684083ms)
+✔ CLI lists bundled series cleanly (44.454458ms)
+✔ CLI outputs valid schema JSON scouting dossiers for LoL and VALORANT (130.360542ms)
+✔ CLI renders Markdown coaching dossier with Fearless Draft prep sheet (52.228625ms)
+✔ coaching drills and JSON/Markdown scouting dossiers validate across all bundled series (40.041708ms)
+✔ GitHub Pages docs/ bundle is self-contained, synced with src/engine/, and free of hardcoded secrets (3.40225ms)
+✔ Hard vs Soft vs Standard Fearless lockouts compute exact locked champion counts (0.855667ms)
+✔ Fearless Draft enforces lockout legality, 20-step tournament order, and clean undo (7.264792ms)
+✔ Role-depth depletion flags Team Liquid Game 4 Jungle choke point and recommends pinch bans (0.308958ms)
+✔ Soft Fearless permits opponent prior-game picks while blocking own prior-game picks (0.106708ms)
+✔ analyzeComposition flags single-damage AD-heavy compositions and missing frontline (0.104166ms)
+✔ all bundled esports datasets pass strict schema validation (1.228542ms)
+✔ validateSeriesDataset rejects malformed payloads and non-monotonic timelines (0.71375ms)
+✔ normalizeGridSeriesState converts official GRID LoL GraphQL response into valid StrataPulse dataset (0.621834ms)
+✔ normalizeGridSeriesState converts official GRID VALORANT GraphQL response (1.885875ms)
+✔ parseGridEventsJsonl parses multi-event GRID JSONL lines and flags malformed lines (0.5015ms)
+✔ GridEsportsClient handles mocked GraphQL, File Download, auth errors, and rate-limit guard (0.86475ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 311.348916
+
+--- 3. Browser Entry Syntax Check (node --check docs/app.js) ---
+docs/app.js syntax OK
+
+--- 4. Static GitHub Pages HTTP Smoke Check ---
+HTTP 200 verified across all 11 static GitHub Pages assets
+
+--- 5. CLI End-to-End Dossier Smoke Check ---
+Available bundled GRID-compatible series:
+  - c9-tl-lta-bo5-fearless [LOL] (Cloud9 vs Team Liquid — LTA Bo5 (Hard Fearless, Game 3 Telemetry + Game 4 Draft))
+  - c9-fly-bo3-macro [LOL] (Cloud9 vs FlyQuest — LTA Bo3 (Hard Fearless, Game 2 Fast-Tempo Macro))
+  - c9-sen-vct-ascent [VALORANT] (Cloud9 vs Sentinels — VCT Ascent (Tactical Economy, Utility & Operator Profiler))
+
+=== ALL CHECKS PASSED (19/19 TESTS, 0 FAILURES) ===

@@ -1,0 +1,5 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="StrataPulse Test Suite" type="NodeJSConfigurationType" path-to-js-file="scripts/run-tests.mjs" working-dir="$PROJECT_DIR$">
+    <method v="2" />
+  </configuration>
+</component>

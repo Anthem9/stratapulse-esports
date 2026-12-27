@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StrataPulse | Cloud9 Esports Fearless Draft &amp; Macro Telemetry Copilot</title>
+  <meta name="description" content="Esports coaching console for Cloud9 coaches and analysts: Bo5 Fearless Draft depletion, calibrated win-probability telemetry, interactive tactical minimap, and GRID API integration.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="6" fill="#0ea5e9" fill-opacity="0.16" stroke="#38bdf8" stroke-width="1.6"/>
+            <path d="M7 18.5L11.5 11.5L15.2 15.8L21 8.5" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="21" cy="8.5" r="2.2" fill="#f59e0b"/>
+          </svg>
+        </span>
+        <span class="brand-wordmark">StrataPulse</span>
+      </div>
+
+      <div class="topbar-controls">
+        <label class="sr-only" for="series-select">Select esports series</label>
+        <select id="series-select" class="series-select"></select>
+
+        <button type="button" id="open-grid-btn" class="btn-secondary">GRID data</button>
+        <button type="button" id="quick-export-btn" class="btn-primary">Export dossier</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="match-banner" aria-label="Active series overview">
+      <div class="match-heading">
+        <h1 id="series-title">Cloud9 vs Team Liquid</h1>
+        <p id="series-meta" class="match-meta">Loading series telemetry...</p>
+      </div>
+      <div id="headline-metrics" class="headline-metrics" aria-live="polite"></div>
+    </section>
+
+    <div class="tabs-shell">
+      <div class="tablist" role="tablist" aria-label="Coaching console views">
+        <button type="button" role="tab" id="tab-telemetry" aria-selected="true" tabindex="0">Macro telemetry</button>
+        <button type="button" role="tab" id="tab-draft" aria-selected="false" tabindex="-1">Fearless draft</button>
+        <button type="button" role="tab" id="tab-drills" aria-selected="false" tabindex="-1">Coaching drills</button>
+        <button type="button" role="tab" id="tab-dossier" aria-selected="false" tabindex="-1">Dossier &amp; GRID</button>
+      </div>
+
+      <!-- TAB 1: MACRO & WIN-PROB TELEMETRY -->
+      <section role="tabpanel" id="panel-telemetry" aria-labelledby="tab-telemetry" tabindex="0">
+        <div class="panel-inner">
+          <div class="telemetry-grid">
+            <div class="stage-surface minimap-stage">
+              <div class="stage-header">
+                <h2 id="minimap-heading">Tactical minimap replay</h2>
+                <div class="playback-controls">
+                  <button type="button" id="play-toggle-btn" class="btn-secondary btn-compact">Play</button>
+                  <span id="scrubber-readout" class="tabular-readout">00:00</span>
+                </div>
+              </div>
+
+              <div class="canvas-frame">
+                <canvas id="tactical-canvas" width="520" height="520" aria-label="Interactive tactical match minimap"></canvas>
+              </div>
+
+              <div class="scrubber-bar">
+                <label class="sr-only" for="timeline-scrubber">Scrub match timeline</label>
+                <input type="range" id="timeline-scrubber" min="0" max="17" value="17" step="1">
+              </div>
+
+              <p id="active-event-note" class="event-caption">Select any timestamp or inflection marker to inspect map state.</p>
+            </div>
+
+            <div class="stage-surface chart-stage">
+              <div class="stage-header">
+                <h2 id="chart-heading">Win probability &amp; economy curve</h2>
+                <span id="current-wp-readout" class="tabular-readout">50.0%</span>
+              </div>
+
+              <div id="wp-chart-container" class="chart-frame" aria-label="Win probability timeline chart"></div>
+
+              <div class="sub-block">
+                <h3 id="drivers-heading">Win-probability factor attribution</h3>
+                <div id="drivers-bars" class="drivers-list"></div>
+              </div>
+
+              <div class="sub-block">
+                <h3>Key inflection swings</h3>
+                <ul id="inflections-list" class="inflections-list"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-surface table-stage">
+            <div class="stage-header">
+              <h2 id="table-heading">Player &amp; match telemetry breakdown</h2>
+              <span id="table-subtitle" class="muted-meta"></span>
+            </div>
+            <div tabindex="0" role="region" aria-labelledby="table-heading" class="table-wrapper">
+              <table id="telemetry-table">
+                <thead id="telemetry-thead"></thead>
+                <tbody id="telemetry-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: FEARLESS DRAFT BO5 ENGINE -->
+      <section role="tabpanel" id="panel-draft" aria-labelledby="tab-draft" hidden>
+        <div class="panel-inner">
+          <div id="draft-unavailable-notice" class="stage-surface" hidden>
+            <h2>Fearless Draft applies to League of Legends series</h2>
+            <p class="body-copy">You are currently inspecting a VALORANT tactical series. Switch back to the Cloud9 vs Team Liquid Bo5 series to simulate Hard/Soft Fearless champion depletion and pick/ban intelligence.</p>
+            <button type="button" id="switch-to-lol-btn" class="btn-primary">Open Cloud9 Bo5 Fearless Draft</button>
+          </div>
+
+          <div id="draft-workspace">
+            <div class="draft-toolbar">
+              <div class="draft-status-block">
+                <h2 id="draft-heading">Game 4 Fearless Draft simulator</h2>
+                <p id="draft-turn-status" class="muted-meta"></p>
+              </div>
+              <div class="draft-actions-group">
+                <div class="segmented" role="radiogroup" aria-label="Fearless draft ruleset">
+                  <label><input type="radio" name="draft-mode" value="hard-fearless" checked><span>Hard Fearless</span></label>
+                  <label><input type="radio" name="draft-mode" value="soft-fearless"><span>Soft Fearless</span></label>
+                  <label><input type="radio" name="draft-mode" value="standard"><span>Standard</span></label>
+                </div>
+                <button type="button" id="draft-auto-btn" class="btn-primary btn-compact">Apply top suggestion</button>
+                <button type="button" id="draft-undo-btn" class="btn-secondary btn-compact">Undo</button>
+                <button type="button" id="draft-reset-btn" class="btn-secondary btn-compact">Reset</button>
+              </div>
+            </div>
+
+            <div class="draft-board-grid">
+              <div class="stage-surface draft-side blue-side">
+                <div class="side-title-row">
+                  <h3 id="blue-draft-title">Cloud9 (Blue)</h3>
+                  <span id="blue-comp-summary" class="muted-meta"></span>
+                </div>
+                <div class="ban-row" id="blue-bans" aria-label="Blue side bans"></div>
+                <ol class="pick-list" id="blue-picks" aria-label="Blue side picks"></ol>
+              </div>
+
+              <div class="stage-surface pool-selector">
+                <div class="pool-filters">
+                  <label class="sr-only" for="champ-search">Filter champions</label>
+                  <input type="search" id="champ-search" class="text-input" placeholder="Search champion...">
+                  <label class="sr-only" for="role-filter">Filter by role</label>
+                  <select id="role-filter" class="role-select">
+                    <option value="ALL">All roles</option>
+                    <option value="Top">Top</option>
+                    <option value="Jungle">Jungle</option>
+                    <option value="Mid">Mid</option>
+                    <option value="Bot">Bot</option>
+                    <option value="Support">Support</option>
+                  </select>
+                </div>
+                <p id="draft-feedback" class="draft-feedback" role="status" aria-live="polite"></p>
+                <div id="champion-grid" class="champion-grid"></div>
+              </div>
+
+              <div class="stage-surface draft-side red-side">
+                <div class="side-title-row">
+                  <h3 id="red-draft-title">Team Liquid (Red)</h3>
+                  <span id="red-comp-summary" class="muted-meta"></span>
+                </div>
+                <div class="ban-row" id="red-bans" aria-label="Red side bans"></div>
+                <ol class="pick-list" id="red-picks" aria-label="Red side picks"></ol>
+              </div>
+            </div>
+
+            <div class="draft-intel-grid">
+              <div class="stage-surface">
+                <div class="stage-header">
+                  <h3>Ban &amp; counter-pick intelligence</h3>
+                  <span id="intel-side-label" class="muted-meta"></span>
+                </div>
+                <div class="intel-columns">
+                  <div>
+                    <h4 class="sub-label">Target bans</h4>
+                    <ul id="rec-bans-list" class="rec-list"></ul>
+                  </div>
+                  <div>
+                    <h4 class="sub-label">Priority picks</h4>
+                    <ul id="rec-picks-list" class="rec-list"></ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stage-surface">
+                <div class="stage-header">
+                  <h3>Role-depth pool depletion matrix</h3>
+                  <span id="locked-count-label" class="muted-meta"></span>
+                </div>
+                <div tabindex="0" role="region" aria-label="Role-depth depletion table" class="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Team</th>
+                        <th>Player</th>
+                        <th>Role</th>
+                        <th>Remaining</th>
+                        <th>Status</th>
+                        <th>Open comfort pool</th>
+                      </tr>
+                    </thead>
+                    <tbody id="depletion-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: COACHING DRILLS & SCOUTING PLAN -->
+      <section role="tabpanel" id="panel-drills" aria-labelledby="tab-drills" hidden>
+        <div class="panel-inner">
+          <div class="stage-surface">
+            <div class="stage-header">
+              <h2>Automated scrim drill prescriptions</h2>
+              <span id="drill-count-label" class="muted-meta"></span>
+            </div>
+            <p class="body-copy">Generated deterministically from detected win-probability inflection swings, recall economy leaks, vision gaps, Fearless pool pinches, and Operator positioning tendencies.</p>
+            <div id="drills-list" class="drills-list"></div>
+          </div>
+
+          <div id="valorant-op-panel" class="stage-surface" hidden>
+            <div class="stage-header">
+              <h3>Operator &amp; sniper tendency profiler</h3>
+              <span class="muted-meta">Angle share &amp; first-contact conversion</span>
+            </div>
+            <div tabindex="0" role="region" aria-label="Operator tendency table" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Sightline angle</th>
+                    <th>Rounds active</th>
+                    <th>Match share</th>
+                    <th>Op-side win rate</th>
+                    <th>Op first bloods</th>
+                  </tr>
+                </thead>
+                <tbody id="op-profile-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: DOSSIER EXPORT & GRID SCHEMA -->
+      <section role="tabpanel" id="panel-dossier" aria-labelledby="tab-dossier" hidden>
+        <div class="panel-inner">
+          <div class="dossier-grid">
+            <div class="stage-surface">
+              <div class="stage-header">
+                <h2>Match scouting dossier</h2>
+                <div class="dossier-toolbar">
+                  <div class="segmented" role="radiogroup" aria-label="Dossier output format">
+                    <label><input type="radio" name="dossier-format" value="md" checked><span>Markdown</span></label>
+                    <label><input type="radio" name="dossier-format" value="json"><span>JSON v1.0</span></label>
+                  </div>
+                  <button type="button" id="copy-dossier-btn" class="btn-secondary btn-compact">Copy</button>
+                  <button type="button" id="download-dossier-btn" class="btn-primary btn-compact">Download</button>
+                </div>
+              </div>
+              <pre id="dossier-preview" class="code-preview"></pre>
+            </div>
+
+            <div class="stage-surface">
+              <div class="stage-header">
+                <h2>GRID Esports GraphQL integration</h2>
+                <button type="button" id="open-grid-btn-2" class="btn-secondary btn-compact">Load live or JSON</button>
+              </div>
+              <p class="body-copy">StrataPulse ships with bundled GRID-compatible series so coaches and judges can test immediately without credentials, and connects directly to official GRID Open Access endpoints when an x-api-key is supplied at runtime.</p>
+              <dl class="endpoint-list">
+                <div>
+                  <dt>Central Data GraphQL</dt>
+                  <dd><code>https://api-op.grid.gg/central-data/graphql</code></dd>
+                </div>
+                <div>
+                  <dt>Series State GraphQL</dt>
+                  <dd><code>https://api-op.grid.gg/live-data-feed/series-state/graphql</code></dd>
+                </div>
+                <div>
+                  <dt>File Download REST</dt>
+                  <dd><code>https://api.grid.gg/file-download</code></dd>
+                </div>
+              </dl>
+              <h3 class="sub-label">Active Series State query</h3>
+              <pre id="grid-query-preview" class="code-preview code-compact"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>StrataPulse Esports Coaching Copilot</span>
+      <span>Built for Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 (MIT License, $0 local static engine)</span>
+    </div>
+  </footer>
+
+  <!-- NATIVE MODAL DIALOG: GRID API & REPLAY UPLOADER -->
+  <dialog id="grid-dialog" closedby="any" aria-labelledby="grid-dialog-title">
+    <div class="dialog-head">
+      <h1 id="grid-dialog-title">Connect GRID Esports data or load replay JSON</h1>
+      <form method="dialog">
+        <button type="submit" class="btn-secondary btn-compact" aria-label="Close dialog">Close</button>
+      </form>
+    </div>
+
+    <div class="dialog-body">
+      <div class="dialog-section">
+        <h2>Option 1: Load GRID Series State JSON or Events JSONL locally</h2>
+        <p class="body-copy">Upload a downloaded GRID JSON/JSONL file or paste a GRID Series State GraphQL payload. All parsing executes locally in your browser.</p>
+        <input type="file" id="grid-file-input" accept=".json,.jsonl,.txt" class="file-input">
+        <label class="sr-only" for="grid-paste-input">Paste GRID JSON or JSONL</label>
+        <textarea id="grid-paste-input" rows="5" class="code-textarea" placeholder='Paste { "data": { "seriesState": { ... } } } or GRID Events JSONL...'></textarea>
+        <div class="dialog-row">
+          <button type="button" id="parse-grid-paste-btn" class="btn-primary btn-compact">Ingest pasted payload</button>
+          <button type="button" id="load-sample-grid-btn" class="btn-secondary btn-compact">Test sample GRID GraphQL payload</button>
+        </div>
+      </div>
+
+      <div class="dialog-section">
+        <h2>Option 2: Live GRID Open Access Series State query</h2>
+        <p class="body-copy">Supply your own GRID hackathon x-api-key in memory (never stored or committed). Note: direct browser fetch requires CORS allowance; use <code>jetbrains/grid-api.http</code> or <code>src/cli.mjs</code> from JetBrains IDE if CORS is restricted.</p>
+        <div class="field-grid">
+          <label>
+            <span>GRID x-api-key (runtime only)</span>
+            <input type="password" id="grid-api-key" class="text-input" autocomplete="off" placeholder="Optional GRID Open Access key">
+          </label>
+          <label>
+            <span>GRID Series ID</span>
+            <input type="text" id="grid-series-id" class="text-input" value="2794812" placeholder="e.g. 2794812">
+          </label>
+        </div>
+        <div class="dialog-row">
+          <button type="button" id="fetch-grid-live-btn" class="btn-secondary btn-compact">Query live Series State</button>
+        </div>
+      </div>
+
+      <p id="grid-dialog-status" class="dialog-status" role="status" aria-live="polite"></p>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

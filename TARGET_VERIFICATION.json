@@ -1,0 +1,121 @@
+{
+  "verified_at_utc": "2026-12-27T02:58:00Z",
+  "selected_target": "primary",
+  "selected_name": "Cloud9 x JetBrains: Sky's The Limit Hackathon 2026",
+  "primary_track_nominated": "Category 2: League of Legends (Macro Scouting & Draft Management Systems)",
+  "bonus_prize_targeted": "Best AI-Powered Workflow Story ($1,000 USD)",
+  "decision_rationale": "Primary target passed all live read-only verification checks with zero hard blockers. Deadline is 2027-01-12 19:00 UTC (16 days remaining), total cash pool is $25,000 USD across 3 categories ($6,000 1st + GDC trip, $2,000 2nd each) plus $1,000 Best AI-Powered Workflow Story bonus. Free JetBrains IDEs/Junie access and GRID Open Access GraphQL/File Download APIs (plus bundled pro-format telemetry datasets for instant judge demo) satisfy all rules at $0.00 spend. Solo developers globally are eligible.",
+  "primary_target": {
+    "name": "Cloud9 x JetBrains: Sky's The Limit Hackathon 2026",
+    "organizers": [
+      "Cloud9 Esports",
+      "JetBrains"
+    ],
+    "data_partner": "GRID Esports",
+    "platform": "Devpost",
+    "url": "https://cloud9.devpost.com/",
+    "status": "OPEN",
+    "deadline_utc": "2027-01-12T19:00:00Z",
+    "deadline_local_pt": "2027-01-12 11:00 AM PT",
+    "winners_announced_date": "2027-02-08",
+    "prize_pool_usd": 25000,
+    "tracks": [
+      {
+        "id": "category_1_valorant",
+        "name": "Category 1: VALORANT & Game Changers",
+        "focus": "Tactical scouting, utility placement analysis, sniper/operator tendency profiling, and automated macro coaching tools.",
+        "first_place_usd": 6000,
+        "second_place_usd": 2000,
+        "non_cash_perks": "GDC Festival Pass + round-trip flight + up to 5 nights hotel (1st), 1-year JetBrains All Products Pack, $100 Cloud9 Store gift card, GRID Premium Media Package (1st)."
+      },
+      {
+        "id": "category_2_lol",
+        "name": "Category 2: League of Legends",
+        "focus": "Macro scouting platforms and modular draft management systems supporting Fearless Draft rules, champion depletion, ban intelligence, and pre-match prep sheets.",
+        "first_place_usd": 6000,
+        "second_place_usd": 2000,
+        "non_cash_perks": "GDC Festival Pass + round-trip flight + up to 5 nights hotel (1st), 1-year JetBrains All Products Pack, $100 Cloud9 Store gift card, GRID Premium Media Package (1st)."
+      },
+      {
+        "id": "category_3_minigame",
+        "name": "Category 3: Event Mini-Game",
+        "focus": "Lightweight playable fan mini-game for Cloud9 event booths or online (e.g., built with JetBrains Rider).",
+        "first_place_usd": 6000,
+        "second_place_usd": 2000,
+        "non_cash_perks": "GDC Festival Pass + round-trip flight + up to 5 nights hotel (1st), 1-year JetBrains All Products Pack, $100 Cloud9 Store gift card."
+      }
+    ],
+    "bonus_prizes": [
+      {
+        "id": "best_ai_workflow",
+        "name": "Best AI-Powered Workflow Story",
+        "amount_usd": 1000,
+        "requirements": "Documented, credible engineering workflow demonstrating effective use of JetBrains AI tooling (Junie, JetBrains AI Assistant, JetBrains Air, or IDE automation) in building the submission."
+      }
+    ],
+    "judging_criteria": [
+      "Technological Implementation (effective use of JetBrains tools, clean architecture, non-trivial implementation)",
+      "Design (complete, cohesive coaching product UX eliminating spreadsheet clutter)",
+      "Potential Impact (real workflow time savings and actionable insights for Cloud9 coaches and analysts)",
+      "Quality of the Idea (originality in series-level Fearless Draft and macro strategy)"
+    ],
+    "grid_api_verification": {
+      "paid_key_required": false,
+      "access_model": "Free GRID Open Access API key and sample datasets are provided to registered hackathon participants; applications may also bundle GRID-schema-compliant replay JSON/JSONL datasets alongside a pluggable live GRID GraphQL/REST adapter so judges can evaluate immediately with zero credentials.",
+      "endpoints": {
+        "central_data_graphql": "https://api-op.grid.gg/central-data/graphql",
+        "series_state_graphql": "https://api-op.grid.gg/live-data-feed/series-state/graphql",
+        "file_download_rest": "https://api.grid.gg/file-download"
+      },
+      "auth_header": "x-api-key",
+      "supported_formats": [
+        "GRID Series State JSON (GraphQL & File Download)",
+        "GRID Events JSONL",
+        "Riot Games / Tournament Telemetry JSON"
+      ]
+    },
+    "jetbrains_requirement_verification": {
+      "required": true,
+      "paid_spend_required": false,
+      "eligible_tools": [
+        "PyCharm (Community / Professional)",
+        "WebStorm",
+        "IntelliJ IDEA (Community / Ultimate)",
+        "Rider",
+        "DataGrip",
+        "JetBrains Air",
+        "Junie (JetBrains AI Coding Agent)"
+      ],
+      "zero_dollar_compliance": "PyCharm Community / IntelliJ IDEA Community are permanently free, and Devpost registrants receive temporary free All Products Pack + AI trial codes."
+    },
+    "eligibility": {
+      "global_open": true,
+      "solo_developer_eligible": true,
+      "student_only_gate": false,
+      "age_requirement": "Age of majority in country/state of residence",
+      "standard_exclusions": "US OFAC comprehensively sanctioned jurisdictions (e.g., Cuba, Iran, North Korea, Syria, Crimea) plus Quebec and Russia per standard Devpost rules."
+    },
+    "submission_requirements": {
+      "public_open_source_repo": true,
+      "open_source_license_required": true,
+      "working_demo_link_required": true,
+      "demo_video_max_minutes": 3,
+      "methodology_writeup_required": true
+    },
+    "verification_method": "Read-only web search cross-verification across Devpost, JetBrains, GRID Esports docs, Cloud9 announcements, and hackathon listings. Direct curl to cloud9.devpost.com returned Cloudflare JS challenge (not bypassed per policy); all dates, tracks, endpoints, and rules were independently cross-verified from indexed public sources."
+  },
+  "fallback_targets": [
+    {
+      "name": "Learn AR with SPECS Round 3",
+      "prize_pool_usd": 2500,
+      "deadline": "2027-01-25",
+      "status": "NOT_NEEDED (primary verified open with zero blockers)"
+    },
+    {
+      "name": "Superteam Earn AI in Action",
+      "prize_pool_usdg": 750,
+      "deadline": "2026-12-31",
+      "status": "NOT_NEEDED (primary verified open with zero blockers)"
+    }
+  ]
+}
